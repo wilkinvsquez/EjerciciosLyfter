@@ -80,20 +80,16 @@ while True:
             )
 
         else:
-            # Asegurar que el archivo tenga extensión CSV
             if not file_path.lower().endswith(".csv"):
                 file_path += ".csv"
 
             try:
-                # Obtener todas las transacciones
                 transactions = manager.get_transactions()
 
-                # Calcular totales
                 total_income = manager.calculate_income()
                 total_expenses = manager.calculate_expenses()
                 balance = manager.calculate_balance()
 
-                # Exportar
                 export_transactions_to_csv(
                     transactions,
                     total_income,
@@ -108,7 +104,6 @@ while True:
                     title="Exportación exitosa"
                 )
 
-                # Abrir archivo con el programa predeterminado de Windows
                 os.startfile(file_path)
 
             except (OSError, ValueError) as error:
