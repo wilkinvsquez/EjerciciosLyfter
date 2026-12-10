@@ -69,3 +69,15 @@ class FinanceManager:
     def calculate_balance(self):
         return self.calculate_income() - self.calculate_expenses()
 
+    def filter_transactions_by_date(self, start_date, end_date):
+        if start_date > end_date:
+            raise ValueError(
+                "La fecha inicial no puede ser posterior a la fecha final."
+            )
+        filtered_transactions = []
+        for transaction in self.transactions:
+            if start_date <= transaction.date <= end_date:
+                filtered_transactions.append(transaction)
+
+        return filtered_transactions
+
