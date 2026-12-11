@@ -1,77 +1,84 @@
 import json
 from pathlib import Path
-
 from datetime import date
 from decimal import Decimal
+
 from models.category import Category
 from models.transaction import Transaction
-
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 CATEGORIES_FILE = DATA_DIR / "categories.json"
 TRANSACTIONS_FILE = DATA_DIR / "transactions.json"
 
-def save_categories(categories):
-    DATA_DIR.mkdir(exist_ok=True)
-    data = []
-    for category in categories:
-        data.append({
-            "name": category.name,
-            "color": category.color
-        })
+def _save_json(file_path, data):
+    """Save data to a JSON file."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    with open(CATEGORIES_FILE, "w", encoding="utf-8") as file:
+    with open(file_path, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=4, ensure_ascii=False)
 
-def load_categories():
-    if not CATEGORIES_FILE.exists():
+def _load_json(file_path):
+    """Load data from a JSON file."""
+    if not file_path.exists():
         return []
 
-    with open(CATEGORIES_FILE, "r", encoding="utf-8") as file:
-        data = json.load(file)
+    with open(file_path, "r", encoding="utf-8") as file:
+        return json.load(file)
 
-    categories = []
 
-    for item in data:
-        category = Category(
+def save_categories(categories):
+    """Save registered categories to a JSON file."""
+    data = [
+        {
+            "name": category.name,
+            "color": category.color
+        }
+        for category in categories
+    ]
+
+    _save_json(CATEGORIES_FILE, data)
+
+def load_categories():
+    """Load categories from a JSON file."""
+    data = _load_json(CATEGORIES_FILE)
+
+    return [
+        Category(
             name=item["name"],
             color=item.get("color", "#FFFFFF")
         )
-
-        categories.append(category)
-
-    return categories
+        for item in data
+    ]
 
 def save_transactions(transactions):
-    DATA_DIR.mkdir(exist_ok=True)
-
-    data = []
-
-    for transaction in transactions:
-        data.append({
+    """Save registered transactions to a JSON file."""
+    data = [
+        {
             "title": transaction.title,
             "amount": str(transaction.amount),
             "category": transaction.category.name,
             "transaction_type": transaction.transaction_type,
             "date": transaction.date.isoformat()
-        })
+        }
+        for transaction in transactions
+    ]
 
-    with open(TRANSACTIONS_FILE, "w", encoding="utf-8") as file:
-        json.dump(data, file, indent=4, ensure_ascii=False)
+    _save_json(TRANSACTIONS_FILE, data)
 
 def load_transactions(categories):
-    if not TRANSACTIONS_FILE.exists():
-        return []
+    """Load transactions and associate them with existing categories."""
+    data = _load_json(TRANSACTIONS_FILE)
 
-    with open(TRANSACTIONS_FILE, "r", encoding="utf-8") as file:
-        data = json.load(file)
+    categories_by_name = {
+        category.name: category
+        for category in categories
+    }
+
     transactions = []
+
     for item in data:
-        category = next(
-            (cat for cat in categories if cat.name == item["category"]),
-            None
-        )
+        category = categories_by_name.get(item["category"])
 
         if category is None:
             raise ValueError(

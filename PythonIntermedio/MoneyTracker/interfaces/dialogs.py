@@ -116,3 +116,77 @@ def add_transaction_dialog(manager, transaction_type):
     window.close()
 
 
+def edit_category_dialog(manager):
+    categories = manager.get_categories()
+
+    if not categories:
+        sg.popup_error("No hay categorías para editar.")
+        return
+
+    layout = [
+        [sg.Text("Selecciona una categoría:")],
+        [
+            sg.Combo(
+                categories,
+                key="-EDIT-CATEGORY-",
+                readonly=True,
+                size=(30, 1)
+            )
+        ],
+        [sg.Text("Nuevo nombre:")],
+        [sg.Input(key="-EDIT-NAME-", size=(32, 1))],
+        [sg.Text("Nuevo color:")],
+        [
+            sg.Input(
+                default_text="#FFFFFF",
+                key="-EDIT-COLOR-",
+                size=(12, 1)
+            ),
+            sg.ColorChooserButton(
+                "Seleccionar color",
+                target="-EDIT-COLOR-"
+            )
+        ],
+        [
+            sg.Button("Guardar cambios"),
+            sg.Button("Cancelar")
+        ]
+    ]
+
+    window = sg.Window(
+        "Editar categoría",
+        layout,
+        modal=True,
+        finalize=True
+    )
+
+    while True:
+        event, values = window.read()
+
+        if event in (sg.WIN_CLOSED, "Cancelar"):
+            break
+
+        if event == "Guardar cambios":
+            category = values["-EDIT-CATEGORY-"]
+            new_name = values["-EDIT-NAME-"]
+            new_color = values["-EDIT-COLOR-"]
+
+            if category is None:
+                sg.popup_error("Selecciona una categoría.")
+                continue
+
+            try:
+                manager.update_category(
+                    category,
+                    new_name,
+                    new_color
+                )
+
+                sg.popup("Categoría actualizada correctamente.")
+                break
+
+            except (ValueError, TypeError) as error:
+                sg.popup_error(str(error))
+
+    window.close()
+

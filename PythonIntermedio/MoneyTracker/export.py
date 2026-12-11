@@ -16,8 +16,6 @@ def export_transactions_to_csv(
         ) as file:
 
             writer = csv.writer(file)
-
-            # Encabezados
             writer.writerow([
                 "Fecha",
                 "Título",
@@ -36,7 +34,6 @@ def export_transactions_to_csv(
                     transaction.transaction_type
                 ])
 
-            # Resumen financiero
             writer.writerow([])
             writer.writerow(["RESUMEN FINANCIERO"])
             writer.writerow(["Total de ingresos", str(total_income)])
